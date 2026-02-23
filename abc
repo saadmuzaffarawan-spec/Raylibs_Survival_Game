@@ -1,0 +1,71 @@
+// ==================== DAY/NIGHT SPECIFIC LOGIC ====================
+    if (dayNight.isDaytime) {
+        // Ghost behavior during day - less aggressive
+        for (auto& ghost : ghosts) {
+            if (ghost.active) {
+                // Chance to deactivate during day (except in graveyard)
+                if (currentZone != ZONE_ACTIVE_GRAVEYARD && rand() % 100 < 15) {
+                    ghost.active = true;
+                    ghost.visible = true;
+                }
+                else {
+                    // Slower movement during day
+                    ghost.speed = ENEMY_SPEED_BASE * 0.4f;
+                }
+            }
+        }
+        
+        // Regenerate player stats during day
+        if (currentZone == ZONE_DILAPIDATED_HOUSE) {
+            player.torchCharge = Min(player.torchCharge + (20.0f * dt), 100.0f);
+            player.panic = Max(player.panic - (30.0f * dt), 0.0f);
+        }
+        
+    } else {
+        // NIGHTTIME SYSTEMS
+        UpdatePanicEffects(dt);
+        
+        // Enhanced ghost spawning at night (except MainHunter which is already handled)
+        float maxGhostsAtNight = MAX_GHOSTS + (dayNight.currentDay / 2);
+        maxGhostsAtNight = Min(maxGhostsAtNight, 12);
+        
+        // Spawn other ghosts based on zone danger
+        if (static_cast<int>(ghosts.size()) < maxGhostsAtNight) {
+    float spawnChance = 1.0f * zoneSpawnMultiplier * difficultyMultiplier;
+    if (rand() % 100 < spawnChance) {
+        HorrorZone spawnZone = currentZone;
+        SpawnNewGhost(spawnZone);
+        
+        #ifdef _DEBUG
+        printf("[NIGHT SPAWN] New ghost in zone %d, total: %zu\n", 
+               spawnZone, ghosts.size());
+        #endif
+    }
+}
+
+        
+        // Activate existing ghosts
+        for (auto& ghost : ghosts) {
+            if (!ghost.active && ghost.type != GHOST_YARD && rand() % 100 < 10) {
+                ghost.active = true;
+                ghost.visible = true;
+                ghost.pos = GetRandomWorldPosition();
+                ghost.isWandering = true;
+                ghost.targetWindow = -1;
+                ghost.speed = ENEMY_SPEED_BASE * difficultyMultiplier * 
+                             (0.8f + RandRange(0.0f, 0.4f));
+            }
+        }
+
+        //problem
+        
+        UpdateGhost(dt);
+        
+        // Panic increases at night when away from fire
+        if (!playerInHouse) {
+            float distanceToFire = Vector2Distance(player.pos, campfire.position);
+            if (distanceToFire > campfire.safetyRadius) {
+                player.panic += (20.0f * dt) * (distanceToFire / 500.0f);
+            }
+        }
+    }
