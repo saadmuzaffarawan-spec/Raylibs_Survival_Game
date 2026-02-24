@@ -10,9 +10,9 @@
 #include <cstring>
 using namespace std;
 
-// At the top of your file, after includes
+
 #define DEBUG_TELEPORT 1
-// Add this at the TOP of your file, after includes
+
 #define DEBUG_TELEPORTATION 1  // Set to 1 to enable, 0 to disable
 
 
@@ -21,7 +21,7 @@ Vector2 lastPlayerPosDebug;
 int frameCounter = 0;
 #endif
 
-// Virtual resolution (your game's native resolution)
+// Virtual resolution
 const int VIRTUAL_WIDTH = 1920;  // Your current SCREEN_W
 const int VIRTUAL_HEIGHT = 1080;  // Your current SCREEN_H
 
@@ -50,8 +50,6 @@ enum GameState {
 };
 
 
-
-// Add with other global variables
 bool gamePaused = false;
 float pauseFlashTimer = 0.0f;
 
@@ -83,7 +81,6 @@ enum ZoneType {
     ZONE_TRAP = 5
 };
 
-// Add these constants after the includes
 const int SCREEN_W = 1920;  // Screen width
 const int SCREEN_H = 1080;   // Screen height
 
